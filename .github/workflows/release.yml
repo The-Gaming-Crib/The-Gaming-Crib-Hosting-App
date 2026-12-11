@@ -20,8 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
-        with: { go-version: '1.24' }
-      - uses: actions/setup-java@v4
+        with: { go-version: '1.24', cache: false }
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
@@ -98,6 +98,11 @@ jobs:
         run: |
           NZ=$(TZ=Pacific/Auckland date '+%-d %B %Y, %-I:%M %p NZ time')
           UTC=$(date -u '+%Y-%m-%d %H:%M UTC')
+          ANDROID=""
+          if [ -f out/The-Gaming-Crib-Hosting.apk ]; then
+            ANDROID="| Android | \`The-Gaming-Crib-Hosting.apk\` (install directly) |
+          | Android (Play Store upload) | \`The-Gaming-Crib-Hosting.aab\` |"
+          fi
           cat > notes.md <<NOTES
           ## Last updated: ${NZ}
           (${UTC}, commit [\`${SHA::7}\`](https://github.com/${REPO}/commit/${SHA}))
@@ -109,8 +114,7 @@ jobs:
           | Windows | \`The-Gaming-Crib-Hosting-Windows.exe\` |
           | macOS | \`The-Gaming-Crib-Hosting-macOS.dmg\` (or the \`.zip\`) |
           | Linux | \`The-Gaming-Crib-Hosting-Linux.deb\` |
-          | Android | \`The-Gaming-Crib-Hosting.apk\` (install directly) |
-          | Android (Play Store upload) | \`The-Gaming-Crib-Hosting.aab\` |
+          ${ANDROID}
 
           **First launch:** Windows may show a blue SmartScreen warning (More info, then Run anyway). On macOS, right-click the app and choose Open. These apps are not code-signed.
           NOTES
