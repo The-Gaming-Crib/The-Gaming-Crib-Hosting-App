@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Gaming Crib</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#111;color:#fff;text-align:center;padding:24px;box-sizing:border-box}
+  .card{max-width:340px}
+  button{font-size:18px;padding:16px 28px;border:0;border-radius:14px;background:#0a84ff;color:#fff;width:100%}
+  p{opacity:.75;line-height:1.5}
+  a{color:#0a84ff}
+  #fallback{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Add The Gaming Crib to your Home Screen</h2>
+  <button id="go">Add to Home Screen</button>
+  <p id="fallback">
+    Tap the <b>Share</b> button in Safari, then choose <b>Add to Home Screen</b>.<br><br>
+    <a href="https://thegamingcrib.net">Open thegamingcrib.net</a>
+  </p>
+</div>
+
+<script>
+  var target = 'https://thegamingcrib.net';
+
+  // Opened from the home screen icon: go straight to the site
+  if (window.navigator.standalone) { location.replace(target); }
+
+  document.getElementById('go').addEventListener('click', function () {
+    if (navigator.share) {
+      navigator.share({ title: 'The Gaming Crib', url: target }).catch(function () {});
+    } else {
+      document.getElementById('fallback').style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>
