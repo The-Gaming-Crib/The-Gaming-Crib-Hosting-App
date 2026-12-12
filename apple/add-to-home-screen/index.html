@@ -74,12 +74,16 @@
 <div class="overlay" id="settings" hidden>
   <div class="sheet">
     <div id="setupHead">
-      <h1>Welcome to The Gaming Crib Hosting</h1>
+      <h1 id="welcomeH">Welcome to The Gaming Crib Hosting</h1>
       <p class="sub">Choose what you want to see.</p>
     </div>
     <div class="head" id="settingsHead" hidden>
       <button class="icon" id="close" aria-label="Close without saving">&#10005;</button>
       <h2>Settings</h2>
+    </div>
+    <div class="group">
+      <h3>App name</h3>
+      <div class="row"><input type="text" id="nameIn" maxlength="30" placeholder="The Gaming Crib Hosting" autocomplete="off" style="width:100%;height:auto;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></div>
     </div>
     <div class="group">
       <h3>Panels to show</h3>
@@ -111,7 +115,7 @@
 <div class="overlay" id="lock" hidden style="z-index:20">
   <div class="sheet center">
     <div class="lockicon">&#128274;</div>
-    <h1>The Gaming Crib Hosting</h1>
+    <h1 id="lockH">The Gaming Crib Hosting</h1>
     <div id="pinBox" hidden>
       <input class="field" id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
       <button class="btn" id="pinGo">Unlock</button>
@@ -133,8 +137,17 @@
   function $(id) { return document.getElementById(id); }
 
   // ---- saved choices (kept on this device only) ----
-  var cfg = { setup: false, enabled: PANELS.map(function (p) { return p.id; }), selected: '', lock: '', cred: '', pin: null };
+  var cfg = { setup: false, enabled: PANELS.map(function (p) { return p.id; }), selected: '', lock: '', cred: '', pin: null, name: '' };
+  var DEFAULT_NAME = 'The Gaming Crib Hosting';
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (var k in saved) cfg[k] = saved[k]; } catch (e) {}
+  function appName() { return (cfg.name || '').trim() || DEFAULT_NAME; }
+  function applyName() {
+    var n = appName();
+    document.title = n;
+    var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = n;
+    $('lockH').textContent = n; $('welcomeH').textContent = 'Welcome to ' + n;
+    if (!$('title').hidden) $('title').textContent = (cfg.name || '').trim() || (shown()[0] ? shown()[0].title : '');
+  }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
   function panel(id) { return PANELS.filter(function (p) { return p.id === id; })[0]; }
   function shown() { return PANELS.filter(function (p) { return cfg.enabled.indexOf(p.id) >= 0; }); }
@@ -184,7 +197,7 @@
       });
     } else {
       tabs.hidden = true; $('title').hidden = false;
-      $('title').textContent = list[0] ? list[0].title : '';
+      $('title').textContent = (cfg.name || '').trim() || (list[0] ? list[0].title : '');
     }
   }
   function openMain() {
@@ -235,6 +248,7 @@
       row.appendChild(cb); row.appendChild(text); box.appendChild(row);
     });
     $('lockBox').checked = lockOn;
+    $('nameIn').value = cfg.name || '';
     checkChoices();
   }
   function chosen() {
@@ -254,9 +268,9 @@
     var wantLock = $('lockBox').checked, ids = chosen();
     if (!ids.length) return;
     var done = function (lockMode) {
-      cfg.enabled = ids; cfg.lock = lockMode; cfg.setup = true;
+      cfg.enabled = ids; cfg.lock = lockMode; cfg.setup = true; cfg.name = $('nameIn').value.trim();
       if (!lockMode) { cfg.cred = ''; cfg.pin = null; }
-      persist(); $('settings').hidden = true; openMain();
+      persist(); applyName(); $('settings').hidden = true; openMain();
     };
     if (!wantLock) return done('');
     if (cfg.lock) return done(cfg.lock);                // already set up
@@ -342,6 +356,7 @@
   window.tgcTest = { lockNow: lockNow, check: checkNow, state: function () { return { cfg: cfg, locked: locked }; } };
 
   // ---- start ----
+  applyName();
   if (!cfg.setup) showSettings(true);
   else { openMain(); lockNow(); }
 })();
