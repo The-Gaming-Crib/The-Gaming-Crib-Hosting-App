@@ -1,0 +1,26 @@
+name: Check iOS app builds
+
+# Compiles the iOS app for the simulator without signing, to catch errors.
+# Installing on a real iPhone needs an Apple Developer account (see README).
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build for the iOS Simulator
+        working-directory: ios
+        run: |
+          xcodebuild -project TGCHosting.xcodeproj -scheme TGCHosting \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -60
+          exit ${PIPESTATUS[0]}
