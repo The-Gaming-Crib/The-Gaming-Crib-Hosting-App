@@ -5,40 +5,346 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Gaming Crib">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#111729">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%20%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%23111729%22/%3E%20%3Cg%20fill=%22%2322b8d6%22%3E%20%3Crect%20x=%2212%22%20y=%2213%22%20width=%2240%22%20height=%2211%22%20rx=%223%22/%3E%20%3Crect%20x=%2212%22%20y=%2226.5%22%20width=%2240%22%20height=%2211%22%20rx=%223%22/%3E%20%3Crect%20x=%2212%22%20y=%2240%22%20width=%2240%22%20height=%2211%22%20rx=%223%22/%3E%20%3C/g%3E%20%3Cg%20fill=%22%23111729%22%3E%20%3Ccircle%20cx=%2218%22%20cy=%2218.5%22%20r=%221.8%22/%3E%3Ccircle%20cx=%2223.5%22%20cy=%2218.5%22%20r=%221.8%22/%3E%3Ccircle%20cx=%2229%22%20cy=%2218.5%22%20r=%221.8%22/%3E%20%3Ccircle%20cx=%2218%22%20cy=%2232%22%20r=%221.8%22/%3E%3Ccircle%20cx=%2223.5%22%20cy=%2232%22%20r=%221.8%22/%3E%20%3Ccircle%20cx=%2218%22%20cy=%2245.5%22%20r=%221.8%22/%3E%3Ccircle%20cx=%2223.5%22%20cy=%2245.5%22%20r=%221.8%22/%3E%20%3Crect%20x=%2234%22%20y=%2217.3%22%20width=%2213%22%20height=%222.4%22%20rx=%221.2%22/%3E%20%3Crect%20x=%2234%22%20y=%2230.8%22%20width=%2213%22%20height=%222.4%22%20rx=%221.2%22/%3E%20%3Crect%20x=%2234%22%20y=%2244.3%22%20width=%2213%22%20height=%222.4%22%20rx=%221.2%22/%3E%20%3C/g%3E%20%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>The Gaming Crib</title>
+<title>The Gaming Crib Hosting</title>
 <style>
+  :root{--bg:#111729;--card:#1e293b;--line:#2b3650;--text:#fff;--muted:#9aa7c0;--accent:#22b8d6}
   *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%;background:#111729;color:#fff;
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-  body{min-height:100vh;display:flex;align-items:center;justify-content:center;
-    padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
-  main{width:100%;max-width:440px;text-align:center}
-  .logo{width:84px;height:84px;border-radius:20px}
-  h1{font-size:22px;margin:14px 0 4px}
-  .sub{margin:0 0 24px;color:#9aa7c0}
-  a.tile{display:block;text-align:left;text-decoration:none;color:inherit;background:#1e293b;
-    border:1px solid #2b3650;border-radius:16px;padding:16px 18px;margin-bottom:12px;
-    -webkit-tap-highlight-color:transparent}
-  a.tile:active{border-color:#22b8d6;background:#243049}
-  a.tile b{display:block;font-size:17px}
-  a.tile span{color:#9aa7c0;font-size:14px}
-  small{display:block;margin-top:18px;color:#9aa7c0;font-size:12px}
+  button{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+
+  #app{display:flex;flex-direction:column;height:100%}
+  #bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+  #tabs{flex:1;display:flex;gap:6px;overflow-x:auto;min-width:0}
+  #title{flex:1;font-weight:600;padding-left:6px}
+  .tab{flex:1 0 auto;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+  .tab.on{background:var(--accent);color:var(--bg)}
+  .icon{width:38px;height:38px;border:0;border-radius:10px;background:transparent;font-size:20px;line-height:1}
+  .icon:active{background:var(--line)}
+  #progress{height:3px;background:transparent}
+  #progress i{display:block;height:100%;width:0;background:var(--accent)}
+  #progress.run i{width:85%;transition:width 6s cubic-bezier(.1,.7,.3,1)}
+  #progress.done i{width:100%;opacity:0;transition:width .2s,opacity .5s .2s}
+  #banner{padding:8px 12px;background:#c62828;color:#fff;font-size:13px;font-weight:700;text-align:center}
+  #frames{flex:1;position:relative;min-height:0}
+  #frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+  #frames iframe.on{display:block}
+
+  .overlay{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+  .sheet{width:100%;max-width:460px}
+  .sheet h1{font-size:22px;margin:0 0 4px;text-align:center}
+  .sheet .sub{text-align:center;color:var(--muted);margin:0 0 20px}
+  .head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .head h2{flex:1;margin:0;font-size:20px}
+  .group{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;margin-bottom:14px}
+  .group h3{margin:12px 0 2px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .group h3+.row{border-top:0}
+  .row input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+  .row span small{display:block;color:var(--muted);font-size:13px}
+  .note{color:var(--muted);font-size:13px;margin:0 4px 14px}
+  .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:var(--bg);font-size:17px;font-weight:700}
+  .btn:disabled{opacity:.4}
+  .btn.plain{background:var(--card);color:var(--text);border:1px solid var(--line);margin-top:10px}
+  .err{color:#ff8a80;min-height:1.4em;text-align:center;margin:8px 0 0;font-size:14px}
+  input.field{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;text-align:center;letter-spacing:.3em;margin-bottom:10px}
+  .center{text-align:center}
+  .lockicon{font-size:44px}
 </style>
 </head>
 <body>
-<main>
-  <img class="logo" src="apple-touch-icon.png" alt="">
-  <h1>The Gaming Crib</h1>
-  <p class="sub">Where would you like to go?</p>
-  <!-- target="_top" opens each panel as the full page: the panels cannot be shown inside a frame -->
-  <a class="tile" target="_top" href="https://panel.thegamingcrib.net"><b>Game servers</b><span>Start, stop and manage your game servers</span></a>
-  <a class="tile" target="_top" href="https://hestia.thegamingcrib.net"><b>Web hosting</b><span>Manage your websites</span></a>
-  <a class="tile" target="_top" href="https://host.thegamingcrib.net"><b>Billing</b><span>Orders, invoices and your account</span></a>
-  <small>To come back here, close the app and open it again.</small>
-</main>
+<div id="app" hidden>
+  <header id="bar">
+    <nav id="tabs"></nav>
+    <div id="title" hidden></div>
+    <button class="icon" id="reload" title="Reload" aria-label="Reload">&#8635;</button>
+    <button class="icon" id="external" title="Open in browser" aria-label="Open in browser">&#8599;</button>
+    <button class="icon" id="gear" title="Settings" aria-label="Settings">&#9881;</button>
+  </header>
+  <div id="progress"><i></i></div>
+  <div id="banner" hidden></div>
+  <main id="frames"></main>
+</div>
+
+<!-- First launch and Settings share the same choices -->
+<div class="overlay" id="settings" hidden>
+  <div class="sheet">
+    <div id="setupHead">
+      <h1>Welcome to The Gaming Crib Hosting</h1>
+      <p class="sub">Choose what you want to see.</p>
+    </div>
+    <div class="head" id="settingsHead" hidden>
+      <button class="icon" id="close" aria-label="Close without saving">&#10005;</button>
+      <h2>Settings</h2>
+    </div>
+    <div class="group">
+      <h3>Panels to show</h3>
+      <div id="panelRows"></div>
+    </div>
+    <p class="note">If you pick one panel, the app opens it straight away.</p>
+    <div class="group">
+      <label class="row"><input type="checkbox" id="lockBox"><span>App lock<small>Face ID, Touch ID or a PIN when you open the app</small></span></label>
+    </div>
+    <p class="err" id="settingsErr"></p>
+    <button class="btn" id="save">Save</button>
+  </div>
+</div>
+
+<!-- Choosing a PIN -->
+<div class="overlay" id="pinSet" hidden>
+  <div class="sheet">
+    <h1>Choose a PIN</h1>
+    <p class="sub">4 to 8 digits. Face ID or Touch ID isn't available here.</p>
+    <input class="field" id="pin1" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+    <input class="field" id="pin2" type="password" inputmode="numeric" autocomplete="off" placeholder="Repeat PIN">
+    <p class="err" id="pinSetErr"></p>
+    <button class="btn" id="pinSave">Save PIN</button>
+    <button class="btn plain" id="pinCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- The app lock -->
+<div class="overlay" id="lock" hidden style="z-index:20">
+  <div class="sheet center">
+    <div class="lockicon">&#128274;</div>
+    <h1>The Gaming Crib Hosting</h1>
+    <div id="pinBox" hidden>
+      <input class="field" id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+      <button class="btn" id="pinGo">Unlock</button>
+    </div>
+    <button class="btn" id="bioGo" hidden>Unlock</button>
+    <p class="err" id="lockErr"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var PANELS = [
+    { id: 'games',   title: 'Game servers', url: 'https://panel.thegamingcrib.net', note: 'Start, stop and manage your game servers' },
+    { id: 'web',     title: 'Web hosting',  url: 'https://hestia.thegamingcrib.net', note: 'Manage your websites' },
+    { id: 'billing', title: 'Billing',      url: 'https://host.thegamingcrib.net',   note: 'Orders, invoices and your account' }
+  ];
+  var KEY = 'tgc.app.v1';
+  function $(id) { return document.getElementById(id); }
+
+  // ---- saved choices (kept on this device only) ----
+  var cfg = { setup: false, enabled: PANELS.map(function (p) { return p.id; }), selected: '', lock: '', cred: '', pin: null };
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (var k in saved) cfg[k] = saved[k]; } catch (e) {}
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
+  function panel(id) { return PANELS.filter(function (p) { return p.id === id; })[0]; }
+  function shown() { return PANELS.filter(function (p) { return cfg.enabled.indexOf(p.id) >= 0; }); }
+
+  // ---- the panels, one iframe each, kept alive so tabs do not reload ----
+  var frames = {}, loading = {}, current = '';
+  function frameFor(p) {
+    if (frames[p.id]) return frames[p.id];
+    var f = document.createElement('iframe');
+    f.title = p.title;
+    f.allow = 'clipboard-write; fullscreen';
+    f.addEventListener('load', function () { loading[p.id] = false; if (current === p.id) progress('done'); });
+    loading[p.id] = true;
+    f.src = p.url;
+    $('frames').appendChild(f);
+    frames[p.id] = f;
+    return f;
+  }
+  function progress(state) {
+    var bar = $('progress');
+    bar.className = '';
+    if (state === 'run') { void bar.offsetWidth; bar.className = 'run'; }
+    else if (state === 'done') { bar.className = 'done'; }
+  }
+  function select(id) {
+    var list = shown();
+    if (!list.length) return;
+    var p = panel(id) && cfg.enabled.indexOf(id) >= 0 ? panel(id) : list[0];
+    current = p.id; cfg.selected = p.id; persist();
+    var f = frameFor(p);
+    Object.keys(frames).forEach(function (k) { frames[k].className = k === p.id ? 'on' : ''; });
+    f.className = 'on';
+    progress(loading[p.id] ? 'run' : 'done');
+    drawBar();
+  }
+  function drawBar() {
+    var list = shown(), tabs = $('tabs');
+    tabs.innerHTML = '';
+    if (list.length > 1) {
+      tabs.hidden = false; $('title').hidden = true;
+      list.forEach(function (p) {
+        var b = document.createElement('button');
+        b.className = 'tab' + (p.id === current ? ' on' : '');
+        b.textContent = p.title;
+        b.onclick = function () { select(p.id); };
+        tabs.appendChild(b);
+      });
+    } else {
+      tabs.hidden = true; $('title').hidden = false;
+      $('title').textContent = list[0] ? list[0].title : '';
+    }
+  }
+  function openMain() {
+    $('app').hidden = false;
+    // drop pages for panels that were turned off
+    Object.keys(frames).forEach(function (k) {
+      if (cfg.enabled.indexOf(k) < 0) { frames[k].remove(); delete frames[k]; }
+    });
+    select(cfg.selected);
+    checkNow();
+  }
+  $('reload').onclick = function () {
+    var f = frames[current]; if (!f) return;
+    loading[current] = true; progress('run'); f.src = panel(current).url;
+  };
+  $('external').onclick = function () { window.open(panel(current).url, '_blank'); };
+
+  // ---- a banner when a panel does not answer ----
+  var down = {};
+  function checkNow() {
+    shown().forEach(function (p) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+      fetch(p.url + '/', { mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function () { delete down[p.id]; })
+        .catch(function () { down[p.id] = true; })
+        .then(function () { clearTimeout(timer); drawBanner(); });
+    });
+  }
+  function drawBanner() {
+    var names = shown().filter(function (p) { return down[p.id]; }).map(function (p) { return p.title; });
+    $('banner').hidden = !names.length;
+    $('banner').textContent = names.join(' and ') + ' looks down right now';
+  }
+  setInterval(checkNow, 60000);
+  window.addEventListener('online', checkNow);
+
+  // ---- first launch and settings ----
+  var firstRun = false;
+  function drawChoices(enabled, lockOn) {
+    var box = $('panelRows'); box.innerHTML = '';
+    PANELS.forEach(function (p) {
+      var row = document.createElement('label'); row.className = 'row';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = p.id; cb.checked = enabled.indexOf(p.id) >= 0;
+      cb.onchange = checkChoices;
+      var text = document.createElement('span'); text.textContent = p.title;
+      var small = document.createElement('small'); small.textContent = p.note; text.appendChild(small);
+      row.appendChild(cb); row.appendChild(text); box.appendChild(row);
+    });
+    $('lockBox').checked = lockOn;
+    checkChoices();
+  }
+  function chosen() {
+    return Array.prototype.map.call($('panelRows').querySelectorAll('input:checked'), function (i) { return i.value; });
+  }
+  function checkChoices() { $('save').disabled = chosen().length === 0; $('settingsErr').textContent = ''; }
+  function showSettings(first) {
+    firstRun = first;
+    $('setupHead').hidden = !first; $('settingsHead').hidden = first;
+    $('save').textContent = first ? 'Get started' : 'Save';
+    drawChoices(first ? PANELS.map(function (p) { return p.id; }) : cfg.enabled, !!cfg.lock);
+    $('settings').hidden = false;
+  }
+  $('gear').onclick = function () { showSettings(false); };
+  $('close').onclick = function () { $('settings').hidden = true; };   // leaves without saving
+  $('save').onclick = function () {
+    var wantLock = $('lockBox').checked, ids = chosen();
+    if (!ids.length) return;
+    var done = function (lockMode) {
+      cfg.enabled = ids; cfg.lock = lockMode; cfg.setup = true;
+      if (!lockMode) { cfg.cred = ''; cfg.pin = null; }
+      persist(); $('settings').hidden = true; openMain();
+    };
+    if (!wantLock) return done('');
+    if (cfg.lock) return done(cfg.lock);                // already set up
+    $('save').disabled = true;
+    setupLock().then(done, function (message) {
+      $('settingsErr').textContent = message || 'The app lock could not be turned on.';
+      $('save').disabled = false;
+    });
+  };
+
+  // ---- app lock: Face ID / Touch ID through the device, or a PIN ----
+  function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function b64(buf) { var s = ''; new Uint8Array(buf).forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s); }
+  function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function hashPin(pin, salt) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)).then(hex);
+  }
+  function tryDevice() {
+    if (!window.PublicKeyCredential || !navigator.credentials || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return Promise.reject();
+    return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (ok) {
+      if (!ok) throw 0;
+      return navigator.credentials.create({ publicKey: {
+        challenge: rand(32), rp: { name: 'The Gaming Crib Hosting', id: location.hostname },
+        user: { id: rand(16), name: 'app-lock', displayName: 'App lock' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        attestation: 'none', timeout: 60000 } });
+    }).then(function (cred) { cfg.cred = b64(cred.rawId); return 'device'; });
+  }
+  function askPin() {
+    return new Promise(function (resolve, reject) {
+      $('pin1').value = ''; $('pin2').value = ''; $('pinSetErr').textContent = '';
+      $('pinSet').hidden = false;
+      $('pinCancel').onclick = function () { $('pinSet').hidden = true; reject('The app lock was not turned on.'); };
+      $('pinSave').onclick = function () {
+        var a = $('pin1').value, b = $('pin2').value;
+        if (!/^\d{4,8}$/.test(a)) { $('pinSetErr').textContent = 'Use 4 to 8 digits.'; return; }
+        if (a !== b) { $('pinSetErr').textContent = 'The two PINs are different.'; return; }
+        var salt = hex(rand(16));
+        hashPin(a, salt).then(function (h) { cfg.pin = { salt: salt, hash: h }; $('pinSet').hidden = true; resolve('pin'); });
+      };
+    });
+  }
+  function setupLock() {
+    return tryDevice().catch(function () { return askPin(); });
+  }
+
+  var locked = false, tries = 0, waitUntil = 0;
+  function lockNow() {
+    if (!cfg.lock || !cfg.setup) return;
+    locked = true; $('lock').hidden = false; $('lockErr').textContent = '';
+    var device = cfg.lock === 'device' && !!cfg.cred;
+    $('bioGo').hidden = !device; $('pinBox').hidden = device;
+    if (device) unlockDevice(); else $('pinIn').value = '';
+  }
+  function unlocked() { locked = false; tries = 0; $('lock').hidden = true; }
+  function unlockDevice() {
+    navigator.credentials.get({ publicKey: {
+      challenge: rand(32), allowCredentials: [{ type: 'public-key', id: unb64(cfg.cred) }],
+      userVerification: 'required', rpId: location.hostname, timeout: 60000 } })
+      .then(unlocked, function () { $('lockErr').textContent = 'Tap Unlock to try again.'; });
+  }
+  $('bioGo').onclick = unlockDevice;
+  $('pinGo').onclick = function () {
+    var now = Date.now();
+    if (now < waitUntil) { $('lockErr').textContent = 'Too many tries. Wait ' + Math.ceil((waitUntil - now) / 1000) + ' seconds.'; return; }
+    hashPin($('pinIn').value, cfg.pin.salt).then(function (h) {
+      if (h === cfg.pin.hash) return unlocked();
+      tries++; $('pinIn').value = '';
+      if (tries >= 5) { waitUntil = Date.now() + 30000; tries = 0; $('lockErr').textContent = 'Too many tries. Wait 30 seconds.'; }
+      else $('lockErr').textContent = 'Wrong PIN.';
+    });
+  };
+  $('pinIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pinGo').click(); });
+  // Cover the app as soon as it goes to the background, so the app switcher shows nothing, and ask again on return.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (cfg.lock && cfg.setup) { $('lock').hidden = false; locked = true; } }
+    else if (locked) lockNow();
+  });
+
+  // handles used by the tests
+  window.tgcTest = { lockNow: lockNow, check: checkNow, state: function () { return { cfg: cfg, locked: locked }; } };
+
+  // ---- start ----
+  if (!cfg.setup) showSettings(true);
+  else { openMain(); lockNow(); }
+})();
+</script>
 </body>
 </html>
