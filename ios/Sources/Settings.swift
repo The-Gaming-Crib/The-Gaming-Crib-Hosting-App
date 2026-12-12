@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsForm: View {
     @Binding var enabled: Set<String>
     @Binding var lock: Bool
+    @Binding var name: String
     var showLogins = false
 
     private func binding(for id: String) -> Binding<Bool> {
@@ -17,6 +18,10 @@ struct SettingsForm: View {
 
     var body: some View {
         Form {
+            Section(header: Text("App name"),
+                    footer: Text("Shown inside the app. Leave empty to use the default. The name under the icon on your home screen is set by iOS.")) {
+                TextField("The Gaming Crib Hosting", text: $name)
+            }
             Section(header: Text("Panels to show"),
                     footer: Text("If you pick one, the app opens it straight away. Pick at least one.")) {
                 ForEach(Panel.all) { panel in
@@ -44,18 +49,20 @@ struct SetupView: View {
     @ObservedObject var settings: AppSettings
     @State private var enabled = Set(Panel.all.map { $0.id })
     @State private var lock = false
+    @State private var name = ""
 
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                Text("Welcome to The Gaming Crib Hosting")
+                Text("Welcome to " + (name.trimmingCharacters(in: .whitespaces).isEmpty ? AppSettings.defaultName : name))
                     .font(.title2).bold()
                     .multilineTextAlignment(.center)
                     .padding()
-                SettingsForm(enabled: $enabled, lock: $lock)
+                SettingsForm(enabled: $enabled, lock: $lock, name: $name)
                 Button("Get started") {
                     settings.enabled = enabled
                     settings.lockEnabled = lock
+                    settings.appName = name.trimmingCharacters(in: .whitespaces)
                     settings.setupDone = true
                 }
                 .buttonStyle(.borderedProminent)
@@ -73,10 +80,11 @@ struct SettingsView: View {
     @Environment(\.presentationMode) private var presentation
     @State private var enabled: Set<String> = []
     @State private var lock = false
+    @State private var name = ""
 
     var body: some View {
         NavigationView {
-            SettingsForm(enabled: $enabled, lock: $lock, showLogins: true)
+            SettingsForm(enabled: $enabled, lock: $lock, name: $name, showLogins: true)
                 .navigationTitle("Settings")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -88,6 +96,7 @@ struct SettingsView: View {
                         Button("Save") {
                             settings.enabled = enabled
                             settings.lockEnabled = lock
+                            settings.appName = name.trimmingCharacters(in: .whitespaces)
                             presentation.wrappedValue.dismiss()
                         }
                         .disabled(enabled.isEmpty)
@@ -98,6 +107,7 @@ struct SettingsView: View {
         .onAppear {
             enabled = settings.enabled
             lock = settings.lockEnabled
+            name = settings.appName
         }
     }
 }

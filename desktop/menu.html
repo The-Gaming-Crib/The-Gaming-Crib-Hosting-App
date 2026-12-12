@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Gaming Crib Hosting</title>
+<title>{{name}}</title>
 <style>
 :root{color-scheme:dark light;--bg:#0f1420;--card:#1a2233;--line:#2b3650;--text:#eef2fa;--muted:#9aa7c0;--accent:#4fc3f7}
 @media (prefers-color-scheme:light){:root{--bg:#f3f6fb;--card:#fff;--line:#d5deee;--text:#152033;--muted:#5b6b88;--accent:#0b7fc0}}
@@ -18,12 +18,17 @@ label{display:inline-flex;gap:8px;align-items:center;margin-top:10px;color:var(-
 small{display:block;margin-top:18px;color:var(--muted);font-size:12px}
 </style></head><body><main>
 <img src="/logo.png" alt="">
-<h1>The Gaming Crib Hosting</h1>
+<h1>{{name}}</h1>
 <p class="sub">Where would you like to go?</p>
 <a class="tile" data-id="games" href="{{games}}"><b>Game servers</b><span>Start, stop and manage your game servers</span></a>
 <a class="tile" data-id="web" href="{{web}}"><b>Web hosting</b><span>Manage your websites</span></a>
 <a class="tile" data-id="billing" href="{{billing}}"><b>Billing</b><span>Orders, invoices and your account</span></a>
 <label><input type="checkbox" id="remember"> Skip this menu next time and open my choice</label>
+<details><summary style="margin-top:14px;color:var(--muted);font-size:14px;cursor:pointer">Change app name</summary>
+<input id="nameIn" value="{{name_raw}}" maxlength="30" placeholder="The Gaming Crib Hosting" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px">
+<button id="nameSave" style="margin-top:8px;padding:8px 16px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:15px;cursor:pointer">Save name</button>
+<button id="nameX" style="margin:8px 0 0 6px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:15px;cursor:pointer">&#10005; Cancel</button>
+</details>
 <small>To bring this menu back later, hold Shift while opening the app (Windows) or start it with <code>--menu</code>.</small>
 </main>
 <script>
@@ -34,4 +39,12 @@ document.querySelectorAll('a.tile').forEach(function(a){
     fetch('/remember?p='+a.dataset.id).finally(function(){location.href=a.href});
   });
 });
+document.getElementById('nameSave').onclick=function(){
+  var n=document.getElementById('nameIn').value.trim();
+  fetch('/name?n='+encodeURIComponent(n)).finally(function(){location.reload()});
+};
+document.getElementById('nameX').onclick=function(){
+  document.getElementById('nameIn').value=document.getElementById('nameIn').defaultValue;
+  document.querySelector('details').open=false;
+};
 </script></body></html>

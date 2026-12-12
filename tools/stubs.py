@@ -14,7 +14,7 @@ cls("android.content.Context", w(m("android.content.SharedPreferences getSharedP
 cls("android.app.Activity", w("protected native void onCreate(android.os.Bundle b);", "protected native void onStart();", "protected native void onStop();",
     "protected native void onResume();", "protected native void onPause();", m("void onBackPressed()"),
     "protected native void onActivityResult(int a, int b, android.content.Intent d);", m("void startActivityForResult(android.content.Intent i, int c)"),
-    m("void setContentView(android.view.View v)"), m("void requestPermissions(String[] p, int c)"), m("void runOnUiThread(Runnable r)")), ext="android.content.Context")
+    m("void setContentView(android.view.View v)"), m("void setTitle(CharSequence t)"), m("void requestPermissions(String[] p, int c)"), m("void runOnUiThread(Runnable r)")), ext="android.content.Context")
 cls("android.app.KeyguardManager", w(m("boolean isDeviceSecure()"), m("android.content.Intent createConfirmDeviceCredentialIntent(CharSequence t, CharSequence d)")))
 cls("android.content.ActivityNotFoundException", "", ext="RuntimeException")
 cls("android.content.ClipData", w(m("int getItemCount()"), m("Item getItemAt(int i)"), "public static class Item { public native android.net.Uri getUri(); }"))

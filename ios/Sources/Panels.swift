@@ -25,7 +25,17 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(Array(enabled).sorted(), forKey: "enabledPanels") }
     }
 
+    static let defaultName = "The Gaming Crib Hosting"
+
+    @Published var appName: String {
+        didSet { defaults.set(appName, forKey: "appName") }
+    }
+
+    /// The name to show: the chosen one, or the default when empty.
+    var displayName: String { appName.isEmpty ? AppSettings.defaultName : appName }
+
     init() {
+        appName = defaults.string(forKey: "appName") ?? ""
         setupDone = defaults.bool(forKey: "setupDone")
         lockEnabled = defaults.bool(forKey: "lockEnabled")
         enabled = Set(defaults.stringArray(forKey: "enabledPanels") ?? Panel.all.map { $0.id })

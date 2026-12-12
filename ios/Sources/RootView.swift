@@ -29,7 +29,7 @@ struct RootView: View {
                 SetupView(settings: settings)
             }
             if settings.lockEnabled && (locker.locked || phase != .active) {
-                LockView(locker: locker)
+                LockView(locker: locker, name: settings.displayName)
             }
         }
         .onAppear {
@@ -80,6 +80,7 @@ struct RootView: View {
                 }
                 .pickerStyle(.segmented)
             } else {
+                Text(settings.displayName).font(.headline).lineLimit(1)
                 Spacer()
             }
             Button { showSettings = true } label: {

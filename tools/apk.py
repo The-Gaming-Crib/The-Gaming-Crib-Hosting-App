@@ -30,7 +30,7 @@ NS = "http://schemas.android.com/apk/res/android"
 REF, STR, INT, HEX, BOOL = 1, 3, 0x10, 0x11, 0x12
 
 def manifest_tree():
-    return ("manifest", {"versionCode": (INT, 7), "versionName": (STR, "1.3.0"), "package": (STR, PKG)}, [
+    return ("manifest", {"versionCode": (INT, 8), "versionName": (STR, "1.4.0"), "package": (STR, PKG)}, [
         ("uses-sdk", {"minSdkVersion": (INT, 24), "targetSdkVersion": (INT, 36)}, []),
         ("uses-permission", {"name": (STR, "android.permission.INTERNET")}, []),
         ("uses-permission", {"name": (STR, "android.permission.USE_BIOMETRIC")}, []),

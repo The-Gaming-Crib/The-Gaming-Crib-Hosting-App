@@ -28,13 +28,14 @@ final class Locker: ObservableObject {
 
 struct LockView: View {
     @ObservedObject var locker: Locker
+    var name: String = AppSettings.defaultName
 
     var body: some View {
         ZStack {
             Color(UIColor.systemBackground).ignoresSafeArea()
             VStack(spacing: 20) {
                 Image(systemName: "lock.fill").font(.system(size: 44))
-                Text("The Gaming Crib Hosting").font(.headline)
+                Text(name).font(.headline)
                 Button("Unlock") { locker.unlock() }
                     .buttonStyle(.borderedProminent)
             }

@@ -6,6 +6,7 @@ package main
 import (
 	_ "embed"
 	"fmt"
+	gohtml "html"
 	"net"
 	"net/http"
 	"os"
@@ -86,6 +87,41 @@ func settingsFile() string {
 	return filepath.Join(dir, "TheGamingCribHosting", "panel.txt")
 }
 
+func nameFile() string {
+	f := settingsFile()
+	if f == "" {
+		return ""
+	}
+	return filepath.Join(filepath.Dir(f), "name.txt")
+}
+
+const defaultName = "The Gaming Crib Hosting"
+
+// appName is the chosen name, or the default when none was chosen.
+func appName() string {
+	if f := nameFile(); f != "" {
+		if b, err := os.ReadFile(f); err == nil {
+			if n := strings.TrimSpace(string(b)); n != "" {
+				return n
+			}
+		}
+	}
+	return defaultName
+}
+
+func saveName(n string) {
+	f := nameFile()
+	if f == "" {
+		return
+	}
+	n = strings.TrimSpace(n)
+	if len(n) > 30 {
+		n = n[:30]
+	}
+	os.MkdirAll(filepath.Dir(f), 0o755)
+	os.WriteFile(f, []byte(n), 0o644)
+}
+
 func remembered() string {
 	f := settingsFile()
 	if f == "" {
@@ -128,18 +164,31 @@ func menu() {
 			h(w, r)
 		}
 	}
-	html := menuHTML
-	for id, u := range panels {
-		html = strings.ReplaceAll(html, "{{"+id+"}}", u)
+	page := func() string {
+		out := menuHTML
+		for id, u := range panels {
+			out = strings.ReplaceAll(out, "{{"+id+"}}", u)
+		}
+		n := appName()
+		raw := n
+		if n == defaultName {
+			raw = ""
+		}
+		out = strings.ReplaceAll(out, "{{name_raw}}", gohtml.EscapeString(raw))
+		return strings.ReplaceAll(out, "{{name}}", gohtml.EscapeString(n))
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", local(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprint(w, html)
+		fmt.Fprint(w, page())
 	}))
 	mux.HandleFunc("/logo.png", local(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/png")
 		w.Write(logoPNG)
+	}))
+	mux.HandleFunc("/name", local(func(w http.ResponseWriter, r *http.Request) {
+		saveName(r.URL.Query().Get("n"))
+		w.WriteHeader(http.StatusNoContent)
 	}))
 	mux.HandleFunc("/remember", local(func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := panels[r.URL.Query().Get("p")]; ok {

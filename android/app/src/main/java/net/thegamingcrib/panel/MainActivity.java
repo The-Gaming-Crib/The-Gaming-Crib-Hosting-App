@@ -45,6 +45,7 @@ public class MainActivity extends Activity implements View.OnClickListener, Down
     WebView[] webs;
     Button[] tabs;
     Button settingsButton, saveButton, unlockButton;
+    EditText nameField;
     CheckBox[] picks;
     CheckBox lockBox;
 
@@ -80,9 +81,16 @@ public class MainActivity extends Activity implements View.OnClickListener, Down
         prefs = getSharedPreferences("settings", 0);
         handler = new Handler();
         ticker = new Ticker(this);
+        setTitle(appName());
         buildMain();
         if (!prefs.getBoolean("setup", false)) showSettings();
         else if (!prefs.getBoolean("lock", false)) showMain();
+    }
+
+    String appName() {
+        String value = prefs.getString("appName", "");
+        if (value == null || value.trim().length() == 0) return "The Gaming Crib Hosting";
+        return value.trim();
     }
 
     boolean shown(int i) {
@@ -184,6 +192,10 @@ public class MainActivity extends Activity implements View.OnClickListener, Down
             closeButton = button("\u2715 Close");
             list.addView(closeButton);
         }
+        list.addView(text("App name", ACCENT));
+        nameField = input("The Gaming Crib Hosting", 1);
+        nameField.setText(prefs.getString("appName", ""));
+        list.addView(nameField);
         list.addView(text("Which panels do you want to show?", WHITE));
         for (int i = 0; i < 2; i++) {
             CheckBox box = new CheckBox(this);
@@ -363,7 +375,9 @@ public class MainActivity extends Activity implements View.OnClickListener, Down
         editor.putBoolean("panel1", second);
         editor.putBoolean("lock", lock);
         editor.putBoolean("setup", true);
+        editor.putString("appName", nameField.getText().toString().trim());
         editor.apply();
+        setTitle(appName());
         unlocked = true;
         showMain();
     }
@@ -375,7 +389,7 @@ public class MainActivity extends Activity implements View.OnClickListener, Down
         list.setOrientation(1);
         list.setGravity(17);
         list.setBackgroundColor(BACKGROUND);
-        list.addView(text("The Gaming Crib Hosting is locked", WHITE));
+        list.addView(text(appName() + " is locked", WHITE));
         unlockButton = button("Unlock");
         list.addView(unlockButton);
         setContentView(list);
@@ -392,11 +406,11 @@ public class MainActivity extends Activity implements View.OnClickListener, Down
         prompting = true;
         if (Build.VERSION.SDK_INT >= 30) {
             BiometricPrompt.Builder builder = new BiometricPrompt.Builder(this);
-            builder.setTitle("Unlock The Gaming Crib Hosting");
+            builder.setTitle("Unlock " + appName());
             builder.setAllowedAuthenticators(0x80FF);
             builder.build().authenticate(new CancellationSignal(), getMainExecutor(), new AuthResult(this));
         } else {
-            Intent intent = keyguard.createConfirmDeviceCredentialIntent("Unlock The Gaming Crib Hosting", null);
+            Intent intent = keyguard.createConfirmDeviceCredentialIntent("Unlock " + appName(), null);
             startActivityForResult(intent, UNLOCK);
         }
     }
