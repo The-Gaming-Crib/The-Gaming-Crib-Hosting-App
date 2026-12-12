@@ -32,3 +32,11 @@ To run a build by hand, open the **Actions** tab, choose **Build and update rele
 The release has `The-Gaming-Crib-Hosting-iOS.ipa`. It is **unsigned**, because Apple only allows apps that are signed with an Apple Developer account. Until then you can install it with a sideloading tool such as AltStore or Sideloadly, which sign it with your own Apple ID. With a free Apple ID the install lasts 7 days and then has to be refreshed.
 
 To put the app on TestFlight or the App Store you need the Apple Developer Program (about 99 USD a year). Then the workflow can be extended to sign the app with a certificate and provisioning profile kept in repository secrets, and to upload it to App Store Connect. Apple also reviews apps that only wrap a website, so the app needs to offer more than the website itself (app lock, auto login and the down banner help with that).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+## Privacy
+
+The apps only open The Gaming Crib's own panels. They do not send any data anywhere else. See the [privacy policy](https://thegamingcrib.net/privacy.html).
