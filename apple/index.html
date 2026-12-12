@@ -28,6 +28,7 @@
   @keyframes bob{to{transform:translateY(8px)}}
   .pos-top{position:fixed;top:8px;right:24px}
   .pos-bottom{position:fixed;bottom:8px;left:0;right:0;text-align:center}
+  .btn{display:none;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#22b8d6;color:#111729;font-size:17px;font-weight:600}
 </style>
 </head>
 <body>
@@ -47,6 +48,7 @@
         <li>Scroll and tap <b>Add to Home Screen</b></li>
         <li>Tap <b>Add</b>, then open it from your home screen</li>
       </ol>
+      <button id="shareBtn" class="btn" type="button">Open the Share menu</button>
       <p id="safariNote" class="hint" style="display:none">Open this page in Safari first.</p>
     </div>
     <div id="arrow" class="arrow">⬇️</div>
@@ -55,7 +57,7 @@
 
 <script>
   // ===== CHANGE THIS to the link you want to show =====
-  var URL_TO_LOAD = 'https://host.thegamingcrib.net';
+  var URL_TO_LOAD = 'add-to-home-screen/';
   // ====================================================
 
   var ua = navigator.userAgent;
@@ -82,6 +84,13 @@
     } else {
       document.getElementById('where').textContent = '(bottom of Safari)';
       arrow.className = 'arrow pos-bottom';
+    }
+    var shareBtn = document.getElementById('shareBtn');
+    if (navigator.share) {
+      shareBtn.style.display = 'block';
+      shareBtn.onclick = function () {
+        navigator.share({ title: 'The Gaming Crib', url: location.href.split('#')[0] }).catch(function () {});
+      };
     }
     if (!/Safari/.test(ua) || /CriOS|FxiOS|EdgiOS/.test(ua)) {
       document.getElementById('safariNote').style.display = 'block';
