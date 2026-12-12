@@ -40,3 +40,17 @@ MIT, see [LICENSE](LICENSE).
 ## Privacy
 
 The apps only open The Gaming Crib's own panels. They do not send any data anywhere else. See the [privacy policy](https://thegamingcrib.net/privacy.html).
+
+## Download
+
+Latest builds for every platform: https://github.com/The-Gaming-Crib/The-Gaming-Crib-Hosting-App/releases/latest
+
+The Windows `.exe` is a small launcher that opens The Gaming Crib's hosting panels (game servers, web hosting, billing) in an app window.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Authors, reviewers and approvers: Evan ([The Gaming Crib](https://thegamingcrib.net)), the sole maintainer.
+- Windows builds are made from the source in this repository by GitHub Actions and are signed only after the maintainer approves each release.
+- Privacy policy: this program does not send any data of its own anywhere. It only opens The Gaming Crib's own sites in your browser. See https://thegamingcrib.net/privacy.html
