@@ -10,13 +10,24 @@ final class WebModel: NSObject, ObservableObject {
     @Published var failed = false
     private var observers: [NSKeyValueObservation] = []
     private var downloadFile: URL?
+    private var userSent = false
+    private var passSent = false
 
     init(panel: Panel) {
         self.panel = panel
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
+        let controller = WKUserContentController()
+        configuration.userContentController = controller
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
+        controller.add(ScriptBridge(self), name: "tgc")
+        NotificationCenter.default.addObserver(forName: .tgcReload, object: nil, queue: .main) { [weak self] note in
+            guard let self = self, (note.object as? String) == self.panel.id else { return }
+            self.userSent = false
+            self.passSent = false
+            self.load()
+        }
         webView.navigationDelegate = self
         webView.allowsBackForwardNavigationGestures = true
         observers.append(webView.observe(\.estimatedProgress, options: [.new]) { [weak self] view, _ in
@@ -33,6 +44,41 @@ final class WebModel: NSObject, ObservableObject {
     func load() {
         failed = false
         webView.load(URLRequest(url: panel.url))
+    }
+
+    /// Fills the saved login, but only on this panel's own pages.
+    func inject() {
+        guard Logins.auto(panel.id), let url = webView.url,
+              url.absoluteString.hasPrefix(panel.url.absoluteString + "/") else { return }
+        let path = panel.id == "games" ? "/auth/login" : "/login"
+        let options = "({path:\(Script.quote(path))"
+            + ",name:\(Script.quote(Logins.name(panel.id)))"
+            + ",secret:\(Script.quote(Logins.secret(panel.id)))"
+            + ",user:\(userSent ? "false" : "true")"
+            + ",pass:\(passSent ? "false" : "true")})"
+        webView.evaluateJavaScript(Script.login + options, completionHandler: nil)
+    }
+
+    /// Messages from the login script: "sent\nstep", "user\nname" or "save\nname\npassword".
+    func remember(_ message: String) {
+        let parts = message.split(separator: "\n", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
+        guard parts.count >= 2 else { return }
+        if parts[0] == "sent" {
+            if parts[1] == "user" { userSent = true } else { passSent = true }
+            return
+        }
+        if !parts[1].isEmpty { Vault.save(parts[1], key: "user." + panel.id) }
+        if parts[0] == "save" && parts.count == 3 { Vault.save(parts[2], key: "pass." + panel.id) }
+    }
+}
+
+/// Holds the model weakly, because a web view keeps its message handlers alive.
+final class ScriptBridge: NSObject, WKScriptMessageHandler {
+    weak var model: WebModel?
+    init(_ model: WebModel) { self.model = model }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if let text = message.body as? String { model?.remember(text) }
     }
 }
 
@@ -89,6 +135,7 @@ extension WebModel: WKNavigationDelegate, WKDownloadDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         DispatchQueue.main.async { self.failed = false }
+        inject()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

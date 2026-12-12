@@ -82,14 +82,39 @@ jobs:
           name: dmg
           path: The-Gaming-Crib-Hosting-macOS.dmg
 
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build the iPhone and iPad app (unsigned)
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project TGCHosting.xcodeproj -scheme TGCHosting -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+          test ${PIPESTATUS[0]} -eq 0
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/TGCHosting.app Payload/
+          zip -qry ../The-Gaming-Crib-Hosting-iOS.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          if-no-files-found: error
+          path: The-Gaming-Crib-Hosting-iOS.ipa
+
   release:
-    needs: [build, dmg]
+    needs: [build, dmg, ios]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with: { name: files, path: out }
       - uses: actions/download-artifact@v4
         with: { name: dmg, path: out }
+      - uses: actions/download-artifact@v4
+        with: { name: ios, path: out }
       - name: Refresh the "latest" release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -114,6 +139,7 @@ jobs:
           | Windows | \`The-Gaming-Crib-Hosting-Windows.exe\` |
           | macOS | \`The-Gaming-Crib-Hosting-macOS.dmg\` (or the \`.zip\`) |
           | Linux | \`The-Gaming-Crib-Hosting-Linux.deb\` |
+          | iPhone and iPad | \`The-Gaming-Crib-Hosting-iOS.ipa\` (unsigned, see the README for how to install it) |
           ${ANDROID}
 
           **First launch:** Windows may show a blue SmartScreen warning (More info, then Run anyway). On macOS, right-click the app and choose Open. These apps are not code-signed.
