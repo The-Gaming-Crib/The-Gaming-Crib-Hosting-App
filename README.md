@@ -10,23 +10,6 @@ Apps for the Gaming Crib hosting panels.
 | iPhone and iPad | The same panels, settings, app lock (Face ID, Touch ID or passcode), auto login, down banner and downloads. Downloads go to the share sheet, because iOS has no shared Downloads folder |
 | Windows, macOS, Linux | A menu for Game servers, Web hosting and Billing that opens your choice in its own window |
 
-## Layout
-
-- `android/` is the Android app source (Java).
-- `desktop/` is the desktop launcher (Go).
-- `ios/` is the iPhone and iPad app (SwiftUI). XcodeGen makes the Xcode project from `ios/project.yml`.
-- `tools/` builds everything. `python tools/build.py` makes the desktop files. `tools/apk.py` and `tools/aab.py` make the Android APK and Play bundle without needing the Android SDK.
-- `store/privacy.html` is the privacy policy page.
-- `.github/workflows/release.yml` builds everything and refreshes the release.
-
-## Setting up the automatic release
-
-1. In the repository, open **Settings → Secrets and variables → Actions** and add two secrets: `KEYSTORE_BASE64` (the signing key file, base64 encoded) and `KEYSTORE_PASSWORD`.
-2. Without those secrets the release still builds the Windows, macOS and Linux files, but skips the Android files.
-3. Never commit the signing key or its password. `.gitignore` blocks `*.jks` and `signing/`.
-
-To run a build by hand, open the **Actions** tab, choose **Build and update release** and tap **Run workflow**.
-
 ## iPhone and iPad
 
 The release has `The-Gaming-Crib-Hosting-iOS.ipa`. It is **unsigned**, because Apple only allows apps that are signed with an Apple Developer account. Until then you can install it with a sideloading tool such as AltStore or Sideloadly, which sign it with your own Apple ID. With a free Apple ID the install lasts 7 days and then has to be refreshed.
